@@ -39,7 +39,7 @@ func TestGormEnrollmentRepository_Integration(t *testing.T) {
 	}
 	require.NoError(t, repo.Create(enr))
 
-	// 2. Relecture depuis PostgreSQL et nettoyage
+	// 2. Relecture par UUID depuis PostgreSQL
 	found, err := repo.FindByID(enr.EnrollmentID)
 	require.NoError(t, err)
 	assert.Equal(t, enr.StudentsID, found.StudentsID)
@@ -51,6 +51,6 @@ func TestGormEnrollmentRepository_Integration(t *testing.T) {
 	require.NoError(t, repo.MarkEventProcessed(eventID))
 	assert.True(t, repo.IsEventProcessed(eventID))
 
-	// Nettoyage de l'enregistrement de test
+	// 4. Nettoyage de l'enregistrement de test
 	db.Delete(&entity.Enrollment{}, "enrollment_id = ?", enr.EnrollmentID)
 }

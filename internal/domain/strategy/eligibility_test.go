@@ -3,7 +3,7 @@ package strategy_test
 import (
 	"testing"
 
-	"github.com/campusconnect/enrollment-service/internal/domain/model"
+	"github.com/campusconnect/enrollment-service/internal/domain/entity"
 	"github.com/campusconnect/enrollment-service/internal/domain/strategy"
 	"github.com/stretchr/testify/assert"
 )
