@@ -20,8 +20,21 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
+import "strings"
 
 func registerEureka(eurekaURL, host, port string) {
+	scheme := "http"
+	publicPort := port
+	secureEnabled := "false"
+	nonSecureEnabled := "true"
+	if strings.Contains(host, "onrender.com") {
+		scheme = "https"
+		publicPort = "443"
+		secureEnabled = "true"
+		nonSecureEnabled = "false"
+	}
+	baseURL := fmt.Sprintf("%s://%s", scheme, host)
+
 	payload := fmt.Sprintf(`{
 		"instance": {
 			"instanceId": "%s:enrollment-service:%s",
@@ -29,12 +42,15 @@ func registerEureka(eurekaURL, host, port string) {
 			"app": "ENROLLMENT-SERVICE",
 			"ipAddr": "%s",
 			"status": "UP",
-			"port": {"$": %s, "@enabled": "true"},
-			"healthCheckUrl": "http://%s:%s/health",
+			"port": {"$": %s, "@enabled": "%s"},
+			"securePort": {"$": 443, "@enabled": "%s"},
+			"homePageUrl": "%s/",
+			"statusPageUrl": "%s/health",
+			"healthCheckUrl": "%s/health",
 			"vipAddress": "ENROLLMENT-SERVICE",
 			"dataCenterInfo": {"@class": "com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo", "name": "MyOwn"}
 		}
-	}`, host, port, host, host, port, host, port)
+	}`, host, publicPort, host, host, port, nonSecureEnabled, secureEnabled, baseURL, baseURL, baseURL)
 
 	go func() {
 		httpClient := &http.Client{Timeout: 5 * time.Second}
